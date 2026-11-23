@@ -32,7 +32,7 @@ reload() {
 if [[ ${1:-} == --uninstall ]]; then
   stop_running
   systemctl --user disable --now "$PRUNE.timer" 2>/dev/null || true
-  rm -f "$UNITDIR/$PRUNE.service" "$UNITDIR/$PRUNE.timer"
+  rm -f "$UNITDIR/$PRUNE.service" "$UNITDIR/$PRUNE.timer" "$HOME/.local/bin/aether-screenshot-prune"
   rm -rf "$OPT"; rm -f "$DESKTOP" "$SERVICES/org.kde.Spectacle.service" "$SERVICES/org.kde.spectacle.service" "$DROPIN"
   rmdir "$(dirname "$DROPIN")" 2>/dev/null || true
   reload
@@ -66,9 +66,11 @@ for name in org.kde.Spectacle org.kde.spectacle; do
   printf '[D-BUS Service]\nName=%s\nExec=%s --dbus\nSystemdService=%s\n' "$name" "$BIN" "$UNIT" > "$SERVICES/$name.service"
 done
 printf '[Service]\nExecStart=\nExecStart=%s --dbus\n' "$BIN" > "$DROPIN"
-# Screenshots expire: a daily pass deletes the images directly in ~/Pictures/Screenshots (Spectacle's
-# folder; subfolders and videos are left alone) once they are older than $PRUNE_DAYS days.
-printf '[Unit]\nDescription=Delete screenshots older than %s days\n\n[Service]\nType=oneshot\nExecStart=/usr/bin/find %%h/Pictures/Screenshots -maxdepth 1 -type f ( -iname *.png -o -iname *.jpg -o -iname *.jpeg -o -iname *.webp ) -mtime +%s -delete\n' \
+# Screenshots expire: a daily pass (system/aether-screenshot-prune) deletes the images older than
+# $PRUNE_DAYS days. A phone's files are only touched once its id is in ~/.config/aether-screenshot-prune.conf.
+mkdir -p "$HOME/.local/bin"
+install -m 755 "$(dirname "$0")/../system/aether-screenshot-prune" "$HOME/.local/bin/aether-screenshot-prune"
+printf '[Unit]\nDescription=Delete screenshots older than %s days\n\n[Service]\nType=oneshot\nExecStart=%%h/.local/bin/aether-screenshot-prune %s\n' \
   "$PRUNE_DAYS" "$PRUNE_DAYS" > "$UNITDIR/$PRUNE.service"
 printf '[Unit]\nDescription=Daily screenshot expiry\n\n[Timer]\nOnCalendar=daily\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n' > "$UNITDIR/$PRUNE.timer"
 reload
