@@ -234,11 +234,14 @@ def build(theme: Path):
         # Tahoe proportions, no rim - just tint, frost and the blur behind it.
         glass(f, "north-", 2, op * 0.8, (2, 2, 10, 10), border=0.0, highlight=0.0, frost=frost)
         write(theme / rel, f)
-    # Popups + notifications: frosted cards.
-    for rel, op, frost, sh in (("dialogs/background.svgz", 0.94, 0.0, 28),
-                               ("translucent/dialogs/background.svgz", 0.96, 0.0, 0)):
+    # Popups (the layout-switch OSD, volume/brightness OSDs, tray popups): the toasts' glass - the
+    # scheme's window ink (in the accent's hue, see aether-accent-sync) thin over KWin's blur, a faint
+    # frost so it reads lighter than the ink, a hairline rim. The opaque variant (no compositor blur)
+    # stays dense.
+    for rel, op, frost, sh, rim in (("dialogs/background.svgz", 0.94, 0.0, 28, 0.10),
+                                    ("translucent/dialogs/background.svgz", 0.42, 0.07, 0, 0.14)):
         f = Frame()
-        glass(f, "", 22, op, (14, 14, 14, 14), shadow=sh, frost=frost)
+        glass(f, "", 22, op, (14, 14, 14, 14), border=rim, shadow=sh, frost=frost)
         write(theme / rel, f)
     # Desktop widgets and tooltips (the dock's hover previews) join the same
     # language: soft big-radius glass, hairline rim.
