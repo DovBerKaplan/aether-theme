@@ -15,6 +15,7 @@
 #include <QQmlEngine>
 #include <QtQml>
 
+#include "CaptureGuard.h"
 #include "ConsoleController.h"
 #include "Discovery.h"
 #include "Launcher.h"
@@ -82,6 +83,7 @@ int main(int argc, char **argv)
         return 1;
     }
     view->show();
+    CaptureGuard::instance()->watch(view);   // away while a screenshot is being taken
 
     auto session = QDBusConnection::sessionBus();
     session.registerService(QStringLiteral("org.aether.Console"));

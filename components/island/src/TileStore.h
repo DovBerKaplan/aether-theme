@@ -499,7 +499,13 @@ private:
     }
     void later(const QStringList &args)
     {
-        QTimer::singleShot(450, this, [args] { QProcess::startDetached(QStringLiteral("spectacle"), args); });
+        QTimer::singleShot(450, this, [args] { QProcess::startDetached(spectacle(), args); });
+    }
+    // Aether Spectacle (install/install-spectacle.sh) when installed, else the stock one on PATH.
+    static QString spectacle()
+    {
+        const QString fork = QDir::homePath() + QStringLiteral("/.local/opt/aether-spectacle/bin/spectacle");
+        return QFileInfo(fork).isExecutable() ? fork : QStringLiteral("spectacle");
     }
     // The systemd user service has no ~/.local/bin on PATH, so the tool is addressed absolutely.
     static QString vibeTool()

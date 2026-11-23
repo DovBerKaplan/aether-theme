@@ -46,6 +46,8 @@
 #include <KWindowEffects>
 #include <LayerShellQt/Window>
 
+#include "CaptureGuard.h"
+
 // image://icon/<theme-name or absolute path>
 class IconProvider : public QQuickImageProvider
 {
@@ -494,6 +496,7 @@ static DockController *makeView(const QString &edge)
         return nullptr;
     }
     view->show();
+    CaptureGuard::instance()->watch(view);   // away while a screenshot is being taken
     return controller;
 }
 

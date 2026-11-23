@@ -33,6 +33,7 @@
 #include <QUrl>
 
 #include "AudioLevels.h"
+#include "CaptureGuard.h"
 #include "MediaController.h"
 #include "PrefsGuard.h"
 #include "NotificationStore.h"
@@ -495,6 +496,7 @@ int main(int argc, char **argv)
         return 1;
     }
     view.show();
+    CaptureGuard::instance()->watch(&view);   // away while a screenshot is being taken
     return app.exec();
 }
 

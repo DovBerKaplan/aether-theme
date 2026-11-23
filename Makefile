@@ -4,7 +4,7 @@ GEN   := theme/generators
 APPS  := island toasts dock console lens desk
 
 .DEFAULT_GOAL := help
-.PHONY: help all tokens theme fonts components install install-island install-apps install-telegram install-login install-gestures install-overview direction-install zcode-rtl-install uninstall restore check clean
+.PHONY: help all tokens theme fonts components install install-island install-apps install-telegram install-spectacle install-login install-gestures install-overview direction-install zcode-rtl-install uninstall restore check clean
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-18s %s\n", $$1, $$2}'
@@ -44,6 +44,9 @@ install-apps: ## Dress the apps (Kvantum, Aurorae titlebar, Konsole, GTK, KDE Fl
 
 install-telegram: ## Install Aethergram (Telegram fork) from a release, or a local build: make install-telegram TG=~/aethergram/out/Release/Telegram
 	install/install-telegram.sh $(TG)
+
+install-spectacle: ## Build and install Aether Spectacle (the glass screenshot tool) from ~/aether-spectacle, or: make install-spectacle SPECTACLE=/path/to/source
+	install/install-spectacle.sh $(SPECTACLE)
 
 install-login: ## Install the login screen (asks for sudo)
 	sudo install/install-sddm.sh

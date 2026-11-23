@@ -30,6 +30,16 @@ equivalent `-devel` packages. `kf6-krunner-dev` is the island's search engine;
 `libatspi2.0-dev` is lens's element picking; `qt6-shadertools` (`qsb6`) compiles
 the wallpapers' shaders — see docs/WALLPAPERS.md.)
 
+Aether Spectacle (optional, `make install-spectacle`: the screenshot tool in the
+island's glass, built from the `aether` branch in `~/aether-spectacle`) needs
+Spectacle's own build dependencies on top:
+
+```bash
+sudo apt install qt6-multimedia-dev kf6-kirigami-dev kf6-kstatusnotifieritem-dev \
+  kf6-prison-dev libkpipewire-dev kquickimageeditor-dev \
+  qml6-module-org-kde-kquickimageeditor kf6-purpose-dev libtesseract-dev
+```
+
 ## Install
 
 ```bash
