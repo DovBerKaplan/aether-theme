@@ -18,6 +18,7 @@ T = load()
 _K = T["kvantum"]
 HACKS = _K.pop("hacks")
 GENERAL = _K.pop("general")
+DENSE = _K.pop("dense")
 # The glass IS this fade: Kvantum lowers the whole window's opacity over KWin's blur, and the
 # frame's opaque SVG pieces fade with it. (The alpha byte inside window.color's hex is honoured
 # by neither Kvantum nor Qt SVG - keep that hex opaque and let this key be the one translucency.)
@@ -73,6 +74,13 @@ def window_frame(body: str, rim: str, rim_alpha: float) -> str:
     return "".join(out)
 
 
+def dense(cfg: str, window: str) -> str:
+    """The <theme>Dense variant (kvantum.dense): the same theme, a thicker glass."""
+    cfg = set_keys(cfg, "%General", {"reduce_window_opacity": str(round((1 - DENSE["window-alpha"]) * 100))})
+    base = window[:7] + f"{round(DENSE['base-alpha'] * 255):02x}"
+    return set_keys(cfg, "GeneralColors", {"base.color": base, "inactive.base.color": base})
+
+
 def main() -> None:
     for name, t in THEMES.items():
         dest = OUT / name
@@ -103,6 +111,11 @@ def main() -> None:
         cfg = set_keys(cfg, "Hacks", HACKS)
         (dest / f"{name}.kvconfig").write_text(cfg)
         print("built", dest)
+        thick = OUT / f"{name}Dense"
+        thick.mkdir(parents=True, exist_ok=True)
+        (thick / f"{name}Dense.svg").write_text(svg)
+        (thick / f"{name}Dense.kvconfig").write_text(dense(cfg, t["colors"]["window.color"]))
+        print("built", thick)
 
 
 if __name__ == "__main__":

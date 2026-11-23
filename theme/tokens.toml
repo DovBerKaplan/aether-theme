@@ -361,6 +361,14 @@ popup_blurring = "true"
 reduce_menu_opacity = "4"
 menu_blur_radius = "12"
 
+# The dense glass (<theme>Dense): for the windows that float over busy content and must be read at a
+# glance - Chrome's menus and bubbles (Chrome in its Qt mode paints them with the palette's base,
+# which the one glass keeps at a breath) and the file picker the portal opens. Kvantum hands them
+# this variant through [Applications] in kvantum.kvconfig (aether-mode-sync writes it per mode).
+[kvantum.dense]
+window-alpha = 0.88   # the window: still glass, but the desktop no longer reads through it
+base-alpha   = 0.95   # base (views, Chrome's menus): the window colour, all but opaque
+
 [kvantum.hacks]
 transparent_dolphin_view = "true"    # Dolphin's file list is part of the one glass
 blur_translucent = "true"

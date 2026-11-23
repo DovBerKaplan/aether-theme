@@ -84,6 +84,16 @@ if [[ "$current" != "$kv" ]]; then
   kwriteconfig6 --file "$HOME/.config/Kvantum/kvantum.kvconfig" --group General --key theme "$kv"
   echo "kvantum -> $kv"
 fi
+# The windows read over busy content - Chrome's menus and bubbles (its Qt mode), the portal's file
+# picker - wear the mode's dense glass (theme/tokens.toml kvantum.dense). By application name.
+dense_apps="chrome,xdg-desktop-portal-kde"
+if [[ "$(kreadconfig6 --file "$HOME/.config/Kvantum/kvantum.kvconfig" --group Applications --key "${kv}Dense")" != "$dense_apps" ]]; then
+  for t in AetherGlassDense AetherSerenityDense; do
+    kwriteconfig6 --file "$HOME/.config/Kvantum/kvantum.kvconfig" --group Applications --key "$t" --delete
+  done
+  kwriteconfig6 --file "$HOME/.config/Kvantum/kvantum.kvconfig" --group Applications --key "${kv}Dense" "$dense_apps"
+  echo "kvantum dense -> ${kv}Dense"
+fi
 # The Flatpak sandboxes mount kdeglobals but never kdedefaults: without the style key in the live
 # file their Qt apps fall back to Breeze, and Breeze blends the scheme's translucent glass over an
 # opaque white base - Dolphin and Konsole turn milky, half stuck in light mode. The key in
