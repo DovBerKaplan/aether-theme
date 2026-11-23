@@ -141,6 +141,30 @@ def recolor(text: str, colors: dict[str, str] | None) -> str:
     return text
 
 
+# The surfaces Plasma's popups are painted with (the layout-switch OSD, tooltips, plasmoid popups,
+# notifications): the island's glass wears the accent's hue, so these take it too - the hue
+# alone, at a quiet saturation (Theme.qml's bodyTop: 0.11 on dark, 0.25 on light), lightness and
+# alpha kept.
+SURFACES = ("Window", "Tooltip", "Complementary", "Header", "Header][Inactive")
+SURFACE_LINE = re.compile(r"^(Background(?:Normal|Alternate))=(\d+),(\d+),(\d+)((?:,\d+)?)$", re.M)
+
+
+def tint_surfaces(text: str, hls, light: bool) -> str:
+    if not hls:
+        return text
+    sat = 0.25 if light else 0.11
+
+    def fix(m):
+        _, l, _ = colorsys.rgb_to_hls(*(int(m.group(i)) / 255 for i in (2, 3, 4)))
+        r, g, b = colorsys.hls_to_rgb(hls[0], l, sat)
+        return f"{m.group(1)}={round(r * 255)},{round(g * 255)},{round(b * 255)}{m.group(5)}"
+    for name in SURFACES:
+        m = re.search(rf"^\[Colors:{re.escape(name)}\]\n(.*?)(?=^\[|\Z)", text, re.S | re.M)
+        if m:
+            text = text[:m.start(1)] + SURFACE_LINE.sub(fix, m.group(1)) + text[m.end(1):]
+    return text
+
+
 def blend(top: str, under: str) -> str:
     """#rrggbb[aa] composited onto an opaque #rrggbb, as an opaque #rrggbb."""
     a = int(top[7:9], 16) / 255 if len(top) == 9 else 1.0
@@ -367,12 +391,23 @@ def main() -> int:
         if sync_tree(theme, KVANTUM / theme.name, kv_fix):
             changed.append(f"kvantum/{theme.name}")
 
-    if (TEMPLATES / "color-schemes").is_dir() and sync_tree(TEMPLATES / "color-schemes", SCHEMES, lambda n, t: recolor(t, colors)):
+    if (TEMPLATES / "color-schemes").is_dir() and sync_tree(TEMPLATES / "color-schemes", SCHEMES, lambda n, t: tint_surfaces(recolor(t, colors), hls, "Serenity" in n)):
         changed.append("color-schemes")
         # KDE's GTK module writes ~/.config/gtk-{3,4}.0/colors.css from the scheme only when it
         # (re)starts or the scheme's name changes: reload it so GTK apps follow the new accent - after
         # the island's own scheme apply (TileStore::applySystemAccent) has landed in kdeglobals.
         time.sleep(2)
+        # The island's apply may have read the scheme before this rewrite (the surfaces' hue would
+        # stay a colour behind): lay the current scheme on kdeglobals again, with the accent.
+        cp = configparser.ConfigParser(interpolation=None, strict=False)
+        try:
+            cp.read(HOME / ".config/kdeglobals")
+            current = cp.get("General", "ColorScheme", fallback="")
+        except configparser.Error:
+            current = ""
+        if colors and current in ("AetherGlass", "AetherSerenity"):
+            subprocess.run(["plasma-apply-colorscheme", current, "--accent-color", colors["accent"]],
+                           check=False, capture_output=True)
         for verb in ("unloadModule", "loadModule"):
             subprocess.run(["qdbus6", "org.kde.kded6", "/kded", f"org.kde.kded6.{verb}", "gtkconfig"],
                            check=False, capture_output=True)
