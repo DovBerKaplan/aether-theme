@@ -37,7 +37,7 @@ Every wallpaper keeps the ribbons' engineering, in `plasmoids/org.aether.<style>
   gradient noise from a trig-free hash, never sine stripes or value-noise blocks.
 
 Config keys (KConfigXT, `contents/config/main.xml`, group `General`): `AccentColor`, `Mode`,
-`Animate`, `Distro` and `Mark`. The shaders compile with `qsb6 --glsl "100 es,120,150" --hlsl 50 --msl 12` at install
+`Animate`, `Distro` and `Mark`. The shaders compile with `qsb6 --glsl "300 es,100 es,120,150" --hlsl 50 --msl 12` at install
 (`install/install.sh`) and as a `make check` gate.
 
 ## The mark

@@ -34,7 +34,7 @@ foreach(s ribbons mist aurora ink dune)
     set(frag ${CMAKE_CURRENT_SOURCE_DIR}/../../plasmoids/org.aether.${s}/contents/shaders/${s}.frag)
     set(qsb ${CMAKE_CURRENT_BINARY_DIR}/wallpapers/${s}.frag.qsb)
     add_custom_command(OUTPUT ${qsb}
-        COMMAND ${QSB6_EXE} --glsl "100 es,120,150" --hlsl 50 --msl 12 -o ${qsb} ${frag}
+        COMMAND ${QSB6_EXE} --glsl "300 es,100 es,120,150" --hlsl 50 --msl 12 -o ${qsb} ${frag}
         DEPENDS ${frag}
         COMMENT "aether-island: baking ${s}.frag")
     list(APPEND WALLPAPER_QSB ${qsb})

@@ -75,7 +75,7 @@ check: ## Syntax-check scripts, run the split-model test, check the Telegram pal
 	node components/console/tests/split-model.test.js
 	python3 $(GEN)/build_tokens_qml.py --check
 	python3 $(GEN)/build_telegram.py --check
-	@for s in ribbons mist aurora ink dune; do qsb6 --glsl "100 es,120,150" --hlsl 50 --msl 12 -o /dev/null plasmoids/org.aether.$$s/contents/shaders/$$s.frag || exit 1; done
+	@for s in ribbons mist aurora ink dune; do qsb6 --glsl "300 es,100 es,120,150" --hlsl 50 --msl 12 -o /dev/null plasmoids/org.aether.$$s/contents/shaders/$$s.frag || exit 1; done
 	node -e "new Function(require('fs').readFileSync('system/layout.js','utf8'))"
 	$(MAKE) components
 

@@ -23,7 +23,7 @@ find_program(QSB NAMES qsb6 qsb PATHS /usr/lib/qt6/bin REQUIRED)
 set(FOLDERVIEW_OUT ${CMAKE_CURRENT_BINARY_DIR}/folderview)
 configure_file(folderview/AetherInkLabel.qml ${FOLDERVIEW_OUT}/AetherInkLabel.qml COPYONLY)
 add_custom_command(OUTPUT ${FOLDERVIEW_OUT}/ink.frag.qsb
-    COMMAND ${QSB} --glsl "100 es,120,150" --hlsl 50 --msl 12 -o ${FOLDERVIEW_OUT}/ink.frag.qsb ${CMAKE_CURRENT_SOURCE_DIR}/folderview/ink.frag
+    COMMAND ${QSB} --glsl "300 es,100 es,120,150" --hlsl 50 --msl 12 -o ${FOLDERVIEW_OUT}/ink.frag.qsb ${CMAKE_CURRENT_SOURCE_DIR}/folderview/ink.frag
     DEPENDS folderview/ink.frag)
 add_custom_target(ink-shader ALL DEPENDS ${FOLDERVIEW_OUT}/ink.frag.qsb)
 add_dependencies(aether-desk ink-shader)
