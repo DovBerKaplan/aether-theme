@@ -123,10 +123,13 @@ fi
 # the dark glass. Only a Colloid variant is moved - an icon theme picked elsewhere stays.
 # plasma-changeicons writes the theme and tells every running app to repaint its icons.
 icons="$(kreadconfig6 --file kdeglobals --group Icons --key Theme)"
-[[ $scheme == AetherGlass ]] && want=Colloid-Dark || want=Colloid-Light
+fam=Colloid; [[ $icons == WhiteSur-green-* ]] && fam=WhiteSur-green
+[[ $scheme == AetherGlass ]] && want=$fam-Dark || want=$fam-Light
+[[ $fam == WhiteSur-green ]] && want=${want,,} && want=WhiteSur-green-${want##*-}
 changeicons=/usr/lib/x86_64-linux-gnu/libexec/plasma-changeicons
 [[ -x $changeicons ]] || changeicons="$(command -v plasma-changeicons || true)"
-if [[ $icons == Colloid-Dark || $icons == Colloid-Light ]] && [[ $icons != "$want" ]] && [[ -n $changeicons ]]; then
+[[ -x $changeicons ]] || changeicons="$(ls /usr/libexec/plasma-changeicons /usr/lib*/libexec/plasma-changeicons 2>/dev/null | head -1)"
+if [[ $icons == Colloid-Dark || $icons == Colloid-Light || $icons == WhiteSur-green-dark || $icons == WhiteSur-green-light ]] && [[ $icons != "$want" ]] && [[ -n $changeicons ]]; then
   "$changeicons" "$want" >/dev/null 2>&1 && echo "icons -> $want"
 fi
 # Every aether wallpaper carries a dark and a light field: switch it on every desktop that wears one.

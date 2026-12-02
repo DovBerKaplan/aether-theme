@@ -12,7 +12,12 @@
 # After either action restart the compositor:  kwin_wayland --replace
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-SYS=/usr/lib/x86_64-linux-gnu/qt6/qml/org/kde/kwin/private/effects
+# Debian/neon keep Qt's QML under /usr/lib/x86_64-linux-gnu, Fedora under /usr/lib64.
+SYS=""
+for d in /usr/lib/x86_64-linux-gnu/qt6/qml /usr/lib64/qt6/qml /usr/lib/qt6/qml; do
+    [ -f "$d/org/kde/kwin/private/effects/WindowHeapDelegate.qml" ] && { SYS="$d/org/kde/kwin/private/effects"; break; }
+done
+[ -n "$SYS" ] || { echo "WindowHeapDelegate.qml not found under any known Qt6 QML path"; exit 1; }
 SRC="$REPO/system/kwin-overview/WindowHeapDelegate.qml"
 BK="$REPO/backups/kwin-overview/WindowHeapDelegate.qml.orig"
 
