@@ -4,7 +4,7 @@ GEN   := theme/generators
 APPS  := island toasts dock console lens desk
 
 .DEFAULT_GOAL := help
-.PHONY: help all tokens theme fonts components install install-island install-apps install-telegram install-spectacle install-login install-gestures install-overview direction-install zcode-rtl-install uninstall restore check clean
+.PHONY: help all tokens theme fonts components install install-island install-apps install-telegram install-spectacle install-login install-lockscreen install-gestures install-overview direction-install zcode-rtl-install uninstall restore check clean
 
 help: ## Show this help
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-18s %s\n", $$1, $$2}'
@@ -50,6 +50,9 @@ install-spectacle: ## Build and install Aether Spectacle (the glass screenshot t
 
 install-login: ## Install the login screen (asks for sudo)
 	sudo install/install-sddm.sh
+
+install-lockscreen: ## Install the lock screen shown on lock and wake (asks for sudo; revert: sudo install/install-lockscreen.sh --revert)
+	sudo install/install-lockscreen.sh
 
 install-gestures: ## Install 3-finger touchpad gestures (needs the input group, see docs/INSTALL.md)
 	system/gestures/install-gestures.sh

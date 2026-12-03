@@ -507,6 +507,19 @@ def main() -> int:
             k, v = line.split("=", 1)
             osr[k] = v.strip().strip('"')
     distro = " ".join(filter(None, (osr.get("ID", ""), osr.get("ID_LIKE", ""))))
+    # The lock screen draws the same wallpaper but cannot read the desktop's settings: leave it a note.
+    try:
+        sel = subprocess.run(["kreadconfig6", "--file", "kdeglobals", "--group", "Colors:Selection", "--key", "BackgroundNormal"],
+                             capture_output=True, text=True).stdout.strip()
+        r, g, b = (int(x) for x in (sel or "0,242,254").split(",")[:3])
+        lock_accent = colors["accent"] if colors else "#%02x%02x%02x" % (r, g, b)
+        note = Path.home() / ".local/share/aether/lock-accent.qml"
+        note.parent.mkdir(parents=True, exist_ok=True)
+        text = 'import QtQuick\nItem { property string accent: "%s"; property string distro: "%s" }\n' % (lock_accent, distro)
+        if not note.exists() or note.read_text() != text:
+            note.write_text(text)
+    except (OSError, ValueError):
+        pass
     if wallpaper_set("AccentColor", colors["accent"] if colors else "") | wallpaper_set("Distro", distro):
         changed.append("wallpaper")
 
