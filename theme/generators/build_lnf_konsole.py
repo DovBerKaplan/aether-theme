@@ -8,6 +8,8 @@ from tokens import load
 ROOT = Path(__file__).resolve().parents[1] / "generated"
 
 _META = {
+    # The pointer is always the bright Bibata Ice, in both modes: a Global Theme apply would
+    # otherwise reset kcminputrc to Breeze, which has no mode-following variant here.
     "glass": dict(id="org.aether.glass.desktop", name="Aether Glass", scheme="AetherGlass",
                   icons="WhiteSur-green-dark", cursor="Bibata-Modern-Ice", kvantum="AetherGlass"),
     "serenity": dict(id="org.aether.serenity.desktop", name="Aether Serenity", scheme="AetherSerenity",

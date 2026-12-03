@@ -34,7 +34,13 @@ cp -r "$ROOT/login/aether-lock" "$DEST"
 chmod -R a+rX "$DEST"
 [[ "$current" != "aether-lock" && -n "$current" ]] && echo "$current" > "$PREV"
 kwriteconfig6 --file "$CONF" --group Theme --key Current aether-lock
-kwriteconfig6 --file "$CONF" --group Theme --key CursorTheme breeze_cursors
+# The greeter runs as the sddm user, so the pointer must live system-wide: the bright Bibata Ice
+# (ful1e5, GPL-3.0 - see NOTICE), the same one the user session wears.
+CURSOR_DIR=/usr/share/icons/Bibata-Modern-Ice
+if [[ ! -d "$CURSOR_DIR" ]]; then
+  tar -xJf "$ROOT/install/cursors/Bibata-Modern-Ice.tar.xz" -C /usr/share/icons/
+fi
+kwriteconfig6 --file "$CONF" --group Theme --key CursorTheme Bibata-Modern-Ice
 kwriteconfig6 --file "$CONF" --group Theme --key Font "Inter,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
 # Empty InputMethod beats the greeter's default qtvirtualkeyboard.
 printf '[General]\nInputMethod=\n' > "$INPUT"
