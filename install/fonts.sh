@@ -13,6 +13,9 @@ fetch() {
   else wget -q -O "$2" "$1"; fi
 }
 have_font() { [ -n "$(fc-list ":family=$1" 2>/dev/null)" ]; }
+# The prompt's distro logo is fitted into its seat by patching the font's own copy
+# (tools/patch-distro-glyphs.py), so the font must live in $FDIR, not only system-wide.
+have_user_font() { compgen -G "$FDIR/$1*.ttf" >/dev/null; }
 # Copy files matching a glob out of the zip into place, plus the license.
 unpack() { # <zip> <glob> <license-prefix>
   python3 - "$1" "$2" "$3" "$FDIR" <<'PY'
@@ -41,12 +44,20 @@ else
   unpack "$TMP/inter.zip" "InterVariable*.ttf" Inter
 fi
 
-if have_font "JetBrainsMono Nerd Font"; then
+if have_user_font "JetBrainsMonoNerdFont-"; then
   echo "== JetBrainsMono Nerd Font: already installed"
 else
   echo "== JetBrainsMono Nerd Font (github.com/ryanoasis/nerd-fonts)"
   fetch https://github.com/ryanoasis/nerd-fonts/releases/download/v3.2.1/JetBrainsMono.zip "$TMP/nerd.zip"
   unpack "$TMP/nerd.zip" "JetBrainsMonoNerdFont-*.ttf" JetBrainsMonoNerdFont
+fi
+
+# Seat the distro logos (U+F300-F33F) so none spills onto a neighbouring letter of the
+# prompt. Idempotent; a missing fontTools only costs the fitting, never the install.
+if python3 -c 'import fontTools' 2>/dev/null; then
+  python3 "$(dirname "$0")/../tools/patch-distro-glyphs.py" || echo "warning: logo fitting failed" >&2
+else
+  echo "warning: python3 fontTools missing - prompt logos left unfitted (pip install fonttools)" >&2
 fi
 
 fc-cache -f "$FDIR" >/dev/null 2>&1 || true
