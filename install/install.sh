@@ -53,6 +53,7 @@ else
   echo "warning: xz missing; the pointer stays Breeze (install xz-utils)" >&2
 fi
 install -m 755 "$ROOT/system/aether-mode-sync" "$HOME/.local/bin/aether-mode-sync"
+install -m 755 "$ROOT/system/aether-boot-dark" "$HOME/.local/bin/aether-boot-dark"
 install -m 755 "$ROOT/system/vibe/aether-vibe" "$HOME/.local/bin/aether-vibe"
 install -m 755 "$ROOT/system/agents/aether-agent-run" "$HOME/.local/bin/aether-agent-run"
 mkdir -p "$D/plasma/plasmoids" "$D/icons/hicolor/scalable/apps"
@@ -97,8 +98,21 @@ PathChanged=$HOME/.config/kdedefaults/kdeglobals
 [Install]
 WantedBy=default.target
 EOF
+cat > "$HOME/.config/systemd/user/aether-boot-dark.service" <<EOF
+[Unit]
+Description=Start the session in the AetherOS dark (Glass) mode
+After=plasma-workspace.target
+
+[Service]
+Type=oneshot
+ExecStart=$HOME/.local/bin/aether-boot-dark
+
+[Install]
+WantedBy=plasma-workspace.target
+EOF
 systemctl --user daemon-reload
 systemctl --user enable --now aether-mode-sync.path
+systemctl --user enable aether-boot-dark.service
 
 echo "== direction rules"
 "$ROOT/system/direction/install-direction.sh"

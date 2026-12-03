@@ -73,7 +73,7 @@ restore: ## Restore the KDE settings from the latest backup
 	install/restore.sh
 
 check: ## Syntax-check scripts, run the split-model test, check the Telegram palettes (keys, contrast) and build all six components
-	@for f in install/*.sh system/*.sh system/aether-mode-sync system/gestures/*.sh system/direction/*.sh system/zcode-rtl/*.sh; do bash -n $$f || exit 1; done
+	@for f in install/*.sh system/*.sh system/aether-mode-sync system/aether-boot-dark system/gestures/*.sh system/direction/*.sh system/zcode-rtl/*.sh; do bash -n $$f || exit 1; done
 	python3 -m py_compile $(GEN)/*.py system/shortcuts/*.py tools/*.py system/aether-accent-sync system/direction/aether-direction system/direction/aether-direction-run system/vibe/aether-vibe system/agents/aether-agent-run
 	node --check system/zcode-rtl/zcode-rtl-inspect.mjs
 	node --check system/zcode-rtl/zcode-rtl-apply.mjs

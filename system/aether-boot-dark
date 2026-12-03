@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Start every login in the dark (Glass) mode. Runs once per session, after the Plasma workspace is up.
+# KDE picks its own pair at login when Auto (by hours) is on, which could leave the desktop light in
+# daytime; this runs after that and puts the dark scheme back. Afterwards the mode is the user's again.
+set -euo pipefail
+sleep 5
+plasma-apply-colorscheme AetherGlass >/dev/null 2>&1 || true
+"$HOME/.local/bin/aether-mode-sync" || true
