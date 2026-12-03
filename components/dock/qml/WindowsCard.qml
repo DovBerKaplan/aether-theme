@@ -193,36 +193,17 @@ Item {
                             border.width: 2
                         }
                     }
-                    Item {   // caption: the title, the X on hover
+                    Item {   // caption: the title
                         x: 2; y: card.imgH + 3
                         width: parent.width - 4; height: card.capH
                         Text {
                             anchors.left: parent.left
                             anchors.verticalCenter: parent.verticalCenter
-                            width: parent.width - 26
+                            width: parent.width
                             text: tile.it.title !== "" ? tile.it.title : (tile.it.minimized ? "Minimized" : "Window")
                             color: tile.it.active ? Theme.text : Theme.subtext
                             elide: Text.ElideRight
                             font.pixelSize: Tokens.type.caption; font.family: Theme.font
-                        }
-                        Item {   // the X: closes this one window, only while the tile is hovered
-                            anchors.right: parent.right
-                            anchors.verticalCenter: parent.verticalCenter
-                            width: 24; height: 24
-                            opacity: tile.hov ? 1 : 0
-                            Behavior on opacity { NumberAnimation { duration: Tokens.motion.duration.fast } }
-                            Text {
-                                anchors.centerIn: parent
-                                text: "✕"
-                                color: xMa.containsMouse ? Tokens.palette.red200 : Theme.subtext
-                                font.pixelSize: Tokens.type.body; font.family: Theme.font
-                            }
-                            MouseArea {
-                                id: xMa
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onClicked: card.closeOne(tile.it.mi)
-                            }
                         }
                     }
 
@@ -234,6 +215,33 @@ Item {
                         onClicked: (mouse) => {
                             if (mouse.button === Qt.MiddleButton) card.closeOne(tile.it.mi)
                             else card.pick(tile.it.mi)
+                        }
+                    }
+
+                    Rectangle {   // close this one window: on top of the tile's own click area, on every preview
+                        id: closeBtn
+                        width: 24; height: 24; radius: 12
+                        x: parent.width - width - 6; y: 6
+                        color: xMa.containsMouse ? Qt.alpha(Tokens.palette.red200, 0.28) : Theme.veil(Tokens.tint.strong)
+                        border.color: Theme.rim; border.width: 1
+                        opacity: tile.hov ? 1 : 0.7
+                        Behavior on opacity { NumberAnimation { duration: Tokens.motion.duration.fast } }
+                        Repeater {   // two strokes, not a glyph: a font's "✕" never sits in the middle of the circle
+                            model: [45, -45]
+                            Rectangle {
+                                required property int modelData
+                                anchors.centerIn: parent
+                                width: 10; height: 1.5; radius: 1
+                                rotation: modelData
+                                color: xMa.containsMouse ? Tokens.palette.red200 : Theme.text
+                            }
+                        }
+                        MouseArea {
+                            id: xMa
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: card.closeOne(tile.it.mi)
                         }
                     }
                 }

@@ -825,7 +825,14 @@ Item {
     property point prevAnchor: Qt.point(0, 0)
     property var prevItem: null
     Timer { id: prevTimer; interval: 400; onTriggered: if (root.shown && !root.menuOn && root.prevG) root.openWindows(root.prevG, root.prevItem, true) }
-    Timer { id: prevLeave; interval: 350; onTriggered: if (root.winFromHover && !winCard.hov) root.winOn = false }
+    // A hover preview stays while the pointer is on its icon or on the card; half a second after it is on
+    // neither, it folds. `hoverKey` is the icon the pointer is on now ("" when none).
+    property string hoverKey: ""
+    Timer { id: prevLeave; interval: 500; onTriggered: if (root.winOn && root.winFromHover && !winCard.hov && root.hoverKey !== root.winKey) root.winOn = false }
+    function settlePreview() {
+        if (!winOn || !winFromHover || winCard.hov || hoverKey === winKey) prevLeave.stop()
+        else if (!prevLeave.running) prevLeave.restart()
+    }
     function refreshWinRows() {
         const g = root.winCur, out = []
         if (g) for (const i of g.wins) {
@@ -855,6 +862,7 @@ Item {
         prevTimer.stop(); prevLeave.stop()
         winFromHover = byHover
         winOn = true
+        settlePreview()       // opened by the show delay after the pointer already left: it folds on its own
         refreshWinRows()      // don't wait for the model's next tick: the rows are wanted now
     }
     function pickWindow(mi) {
@@ -904,6 +912,7 @@ Item {
     // several, like the big systems); an idle pinned app keeps the quiet two-line text tip.
     function hoverIcon(g, item, inside) {
         if (inside) {
+            hoverKey = g.key
             tipTimer.stop(); tipOn = false
             if (g.wins.length === 0) {
                 if (!menuOn && !winOn) { tipG = g; tipAnchor = iconCenter(item); tipTimer.restart() }
@@ -915,8 +924,10 @@ Item {
                 prevTimer.restart()
             }
         } else {
+            if (hoverKey === g.key) hoverKey = ""
             if (tipG === g) { tipTimer.stop(); tipOn = false }
-            if (winOn && winFromHover && winKey === g.key && !winCard.hov) prevLeave.restart()
+            if (prevG === g) { prevTimer.stop(); prevG = null }   // left before the preview opened: it must not open
+            settlePreview()
         }
     }
     Timer { id: tipTimer; interval: 400; onTriggered: root.tipOn = root.shown && !root.menuOn && !root.winOn }
@@ -1080,8 +1091,7 @@ Item {
     Connections {
         target: winCard
         function onHovChanged() {
-            if (!root.winOn || !root.winFromHover) return
-            if (winCard.hov) prevLeave.stop(); else prevLeave.restart()
+            root.settlePreview()
         }
     }
     WindowsCard {
