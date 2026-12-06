@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Screenshots expire: delete the images older than DAYS (default 90) in
-#   - ~/Pictures/Screenshots              (Spectacle's folder)
-#   - ~/Downloads, Screenshot_*           (screenshots KDE Connect delivered from a phone)
+#   - Spectacle's folder                  (its save location, as Spectacle itself resolves it)
+#   - Downloads, Screenshot_*             (screenshots KDE Connect delivered from a phone)
 #   - <phone>/Download, Screenshot_*      (screenshots saved to a phone through KDE Connect)
+# Folder names come from the system, never assumed English: on a Hebrew desktop Pictures is
+# ~/תמונות and Spectacle's folder ~/תמונות/צילומי מסך.
 # The phone part is OFF by default: nothing on any device is touched until its KDE Connect id is
 # listed in ~/.config/aether-screenshot-prune.conf as  PHONES="id1 id2"  (ids: kdeconnect-cli -l).
 # Subfolders are never entered; a listed phone that is not reachable is skipped and caught on a
@@ -21,8 +23,33 @@ prune() { # dir [name-pattern]
     -mtime +"$DAYS" -print "${del[@]}"
 }
 
-prune "$HOME/Pictures/Screenshots"
-prune "$HOME/Downloads" 'Screenshot_*'
+xdg() { local d; d="$(xdg-user-dir "$1" 2>/dev/null)"; [[ -n $d && $d != "$HOME" ]] && echo "${d%/}" || echo "$HOME/$2"; }
+PICTURES="$(xdg PICTURES Pictures)"
+DOWNLOADS="$(xdg DOWNLOAD Downloads)"
+DESKTOP="$(xdg DESKTOP Desktop)"
+
+# Spectacle's own folder: an explicit save location wins; otherwise Pictures plus the folder name
+# Spectacle translated once and stored ("צילומי מסך"), as its settings do.
+spectacle_dir() {
+  local url sub
+  url="$(kreadconfig6 --file spectaclerc --group ImageSave --key imageSaveLocation 2>/dev/null)"
+  if [[ $url == file://* ]]; then
+    url="${url#file://}"
+    printf '%b' "${url//%/\\x}"      # undo the URL's percent-encoding
+    return
+  fi
+  sub="$(kreadconfig6 --file spectaclerc --group ImageSave --key translatedScreenshotsFolder 2>/dev/null)"
+  echo "$PICTURES/${sub:-Screenshots}"
+}
+SHOTS="$(spectacle_dir)"; SHOTS="${SHOTS%/}"
+
+# A save location that is a general folder (Pictures itself, Downloads, the desktop, home) holds
+# other images too: there only Spectacle's own Screenshot_* files are touched.
+case "$SHOTS" in
+  "$HOME"|"$PICTURES"|"$DOWNLOADS"|"$DESKTOP") prune "$SHOTS" 'Screenshot_*' ;;
+  *) prune "$SHOTS" ;;
+esac
+[[ $DOWNLOADS != "$SHOTS" ]] && prune "$DOWNLOADS" 'Screenshot_*'
 
 command -v kdeconnect-cli >/dev/null || exit 0
 for id in $PHONES; do
