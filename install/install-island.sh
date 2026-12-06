@@ -9,6 +9,8 @@ PREFIX="$HOME/.local"
 NO_START=0
 [[ "${1:-}" == "--no-start" ]] && NO_START=1
 
+# Resolution-dependent assets first (the grain texture grows with the screen), so the build ships them.
+python3 "$ROOT/theme/generators/gen_grain.py" || echo "warning: grain texture not regenerated" >&2
 for tool in cmake ninja; do
   command -v "$tool" >/dev/null || { echo "missing $tool (sudo apt install cmake ninja-build qt6-base-dev qt6-declarative-dev qt6-wayland-dev kf6-kwindowsystem-dev liblayershellqtinterface-dev extra-cmake-modules)" >&2; exit 1; }
 done

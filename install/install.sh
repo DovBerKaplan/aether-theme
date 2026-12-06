@@ -29,7 +29,7 @@ python3 "$ROOT/theme/generators/build_colors.py"
 python3 "$ROOT/theme/generators/build_kvantum.py"
 python3 "$ROOT/theme/generators/build_desktoptheme.py"
 python3 "$ROOT/theme/generators/build_lnf_konsole.py"
-[[ -d "$GEN/wallpaper/AetherOS/contents/images_dark" ]] || python3 "$ROOT/theme/generators/gen_wallpaper.py"
+python3 "$ROOT/theme/generators/gen_wallpaper.py"   # also renders this screen's own size when it is not a stock one
 
 echo "== copy files"
 D="$HOME/.local/share"

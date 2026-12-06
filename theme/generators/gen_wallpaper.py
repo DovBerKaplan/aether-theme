@@ -10,8 +10,15 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
+import screen
+
 OUT = Path(__file__).resolve().parents[1] / "generated/wallpaper/AetherOS"
 SIZES = [(1920, 1080), (2560, 1440), (3840, 2160)]
+# This screen's own size too (ultrawide, 16:10, ...): Plasma picks the closest image, and a
+# 16:9 one stretched onto a different aspect softens the orbs.
+_w, _h, _ = screen.detect()
+if (_w, _h) not in SIZES:
+    SIZES.append((_w, _h))
 
 # (cx, cy, radius) as fractions of width, color RGBA, blur as fraction of width
 DARK = dict(base=(16, 19, 26), veil=(16, 19, 26, 90), orbs=[
@@ -47,6 +54,8 @@ def main() -> None:
         d = OUT / "contents" / sub
         d.mkdir(parents=True, exist_ok=True)
         for w, h in SIZES:
+            if (d / f"{w}x{h}.png").exists():
+                continue
             render(spec, w, h).save(d / f"{w}x{h}.png", optimize=True)
             print("wrote", d / f"{w}x{h}.png")
     (OUT / "metadata.json").write_text(json.dumps({

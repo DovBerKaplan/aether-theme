@@ -7,9 +7,11 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
+import screen
+
 OUT = Path(__file__).resolve().parents[2] / "login/aether-lock/backgrounds"
 WALLPAPER = Path(__file__).resolve().parents[1] / "generated/wallpaper/AetherOS/contents"
-W, H = 2560, 1440
+W, H = screen.detect()[:2]   # this screen, not a fixed 1440p
 
 SCENES = {
     "day": dict(top=(238, 241, 246), bottom=(196, 202, 214),
