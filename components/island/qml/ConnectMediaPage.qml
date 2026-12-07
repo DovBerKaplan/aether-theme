@@ -110,5 +110,4 @@ Column {
             }
         }
     }
-    Item { width: 1; height: Tokens.space.sm }
 }

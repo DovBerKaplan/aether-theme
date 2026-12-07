@@ -12,7 +12,7 @@ Column {
     property string recipientName: ""
     readonly property bool online: d.id !== undefined && d.reachable === true && d.pluginState !== undefined && d.pluginState["kdeconnect_sms"] === true
     readonly property bool valid: /^[+0-9 ()\-]{3,24}$/.test(to.text.trim()) && body.text.trim().length > 0
-    spacing: Tokens.space.sm
+    spacing: Tokens.space.md
     // Choosing a suggestion removes the row that was clicked, so the work happens here, not in its handler.
     function pick(name, number) {
         to.text = number            // first: changing the text clears the name
@@ -32,6 +32,7 @@ Column {
     }
     TextField {
         id: to
+        fillAlpha: 0.35
         visible: col.online
         width: parent.width
         placeholder: I18n.tr("To (name or number)")
@@ -57,6 +58,7 @@ Column {
     }
     TextField {
         id: body
+        fillAlpha: 0.35
         visible: col.online
         width: parent.width
         placeholder: I18n.tr("Message")
@@ -65,12 +67,14 @@ Column {
     Button {
         id: sendBtn
         visible: col.online
+        width: parent.width; height: 44
         kind: "filled"; text: I18n.tr("Send")
         enabled: col.valid
         onClicked: if (connectInput.sendSms(col.d.id, col.d.name, to.text, body.text)) body.text = ""
     }
     Button {
         visible: col.online
+        anchors.horizontalCenter: parent.horizontalCenter
         kind: "text"; text: I18n.tr("Read conversations in KDE Connect ↗")
         onClicked: connectInput.openMessagesApp(col.d.id, col.d.name)
     }

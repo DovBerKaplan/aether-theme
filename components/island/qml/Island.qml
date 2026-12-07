@@ -83,7 +83,7 @@ Item {
         "large":     { sw: 0, sh: 0, nw: 480, nb: Math.max(170, largeContent.contentHeight), r: 30, win: Qt.size(screenW, screenH) },
         "expanded":  { sw: 0, sh: 0, nw: 480, nb: Math.min(largeContent.expandedHeight, screenH - 80), r: 30, win: Qt.size(screenW, screenH) },
         "activity":  { sw: 0, sh: 0, nw: 440, nb: 112, r: 26, win: Qt.size(screenW, screenH) },
-        "panel":     { sw: 0, sh: 0, nw: panelHost.contentWidth, nb: Math.max(120, panelFrom === "large" && panelHost.panelId !== "power" ? largeContent.contentHeight : 0, Math.min(panelHost.contentHeight, screenH - 120)), r: 30, win: Qt.size(screenW, screenH) },
+        "panel":     { sw: 0, sh: 0, nw: panelHost.contentWidth, nb: Math.max(120, panelFrom === "large" && panelHost.panelId !== "power" && panelHost.panelId !== "connect" ? largeContent.contentHeight : 0, Math.min(panelHost.contentHeight, screenH - 120)), r: 30, win: Qt.size(screenW, screenH) },
         "search":    { sw: 0, sh: 0, nw: Math.min(560, screenW - 160), nb: Math.max(170, Math.min(searchHost.contentHeight, screenH - 120)), r: 30, win: Qt.size(screenW, screenH) },
         "media":     { sw: 0, sh: 0, nw: mediaAppW + 2 * mediaBezel, nb: mediaBezel + mediaAppH + mediaGrip, r: 30, win: Qt.size(screenW, screenH) }
     })

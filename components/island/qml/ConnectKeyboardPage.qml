@@ -34,6 +34,7 @@ Column {
         spacing: Tokens.space.sm
         TextField {
             id: field
+            fillAlpha: 0.35
             width: parent.width - sendBtn.width - Tokens.space.sm
             placeholder: I18n.tr("Type to send to the phone")
             onAccepted: sendBtn.clicked()
@@ -47,6 +48,7 @@ Column {
         }
     }
     Flow {      // keys that are not characters (these keep their physical direction, even in Hebrew)
+        id: keys
         visible: col.online && connectInput.keyboardReady
         width: parent.width
         spacing: Tokens.space.sm
@@ -55,6 +57,7 @@ Column {
             model: [{ t: "⌫", k: 16777219 }, { t: "⏎", k: 16777220 }, { t: "⇥", k: 16777217 }, { t: "←", k: 16777234 }, { t: "↑", k: 16777235 }, { t: "↓", k: 16777237 }, { t: "→", k: 16777236 }]
             delegate: Button {
                 required property var modelData
+                width: Math.floor((keys.width - 6 * keys.spacing) / 7)     // the seven share the row
                 kind: "tonal"; text: modelData.t
                 onClicked: connectInput.sendKey(col.d.id, modelData.k)
             }

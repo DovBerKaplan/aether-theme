@@ -36,14 +36,15 @@ Item {
     Text {
         visible: root.showNumber
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: root.charging ? -root.height / 10 : 0
         text: root.percent < 0 ? "–" : root.percent
         font { family: Theme.mono; pixelSize: root.width >= 52 ? Tokens.type.body : Tokens.type.caption; weight: Font.Medium }
         color: Theme.text
     }
     Glyph {
-        visible: root.charging
-        size: 11
-        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: -1 }
+        visible: root.charging && root.showNumber
+        size: Math.round(root.height / 5)     // inside the ring, under the number: never across the stroke
+        anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: root.ringWidth + root.height / 14 }
         name: "bolt"
         color: Theme.text
     }

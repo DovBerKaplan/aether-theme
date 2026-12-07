@@ -96,12 +96,11 @@ PanelScaffold {
             font { family: Theme.font; pixelSize: Tokens.type.label }
             color: Theme.subtext
         }
-        Item { width: 1; height: Tokens.space.sm }
     }
 
     ConnectMediaPage { visible: root.onMedia; x: 22; width: parent.width - 44; d: root.d }
-    Loader { active: root.onMessages; x: 22; width: parent.width - 44; sourceComponent: ConnectMessagesPage { d: root.d } }
-    Loader { active: root.onKeyboard; x: 22; width: parent.width - 44; sourceComponent: ConnectKeyboardPage { d: root.d } }
+    Loader { active: root.onMessages; visible: active; x: 22; width: parent.width - 44; sourceComponent: ConnectMessagesPage { d: root.d } }
+    Loader { active: root.onKeyboard; visible: active; x: 22; width: parent.width - 44; sourceComponent: ConnectKeyboardPage { d: root.d } }
 
     Column {      // ---- Files page ----------------------------------------------------------------
         visible: root.onFiles
@@ -126,17 +125,24 @@ PanelScaffold {
         }
         Button {
             visible: connectModel.canChooseFiles && root.online
+            width: parent.width; height: 44
             kind: "filled"; text: I18n.tr("Choose files…")
             onClicked: connectModel.chooseFiles(root.d.id)
         }
-        ListRow {
+        Rectangle {
             visible: root.online && root.on("kdeconnect_sftp")
-            width: parent.width
-            title: I18n.tr("Browse phone files")
-            subtitle: connectModel.files.busy ? I18n.tr("Connecting…") : connectModel.files.mounted ? I18n.tr("Open in your file manager") : I18n.tr("Opens in your file manager")
-            showChevron: !connectModel.files.mounted
-            onClicked: connectModel.browseFiles(root.d.id)
-            Button { visible: connectModel.files.mounted === true; kind: "text"; text: I18n.tr("Disconnect"); onClicked: connectModel.unmountFiles(root.d.id) }
+            width: parent.width; height: 64 + 2 * Tokens.space.xs
+            radius: Tokens.radius.lg
+            color: Theme.veil(Tokens.tint.subtle)
+            ListRow {
+                x: Tokens.space.xs; y: Tokens.space.xs; width: parent.width - 2 * Tokens.space.xs
+                leadingGlyphSource: root.g("folder")
+                title: I18n.tr("Browse phone files")
+                subtitle: connectModel.files.busy ? I18n.tr("Connecting…") : connectModel.files.mounted ? I18n.tr("Open in your file manager") : I18n.tr("Opens in your file manager")
+                showChevron: !connectModel.files.mounted
+                onClicked: connectModel.browseFiles(root.d.id)
+                Button { visible: connectModel.files.mounted === true; kind: "text"; text: I18n.tr("Disconnect"); onClicked: connectModel.unmountFiles(root.d.id) }
+            }
         }
         SectionLabel { visible: connectModel.received.length > 0; width: parent.width; text: I18n.tr("Received") }
         Repeater {
@@ -167,7 +173,6 @@ PanelScaffold {
             font { family: Theme.font; pixelSize: Tokens.type.label }
             color: Theme.subtext
         }
-        Item { width: 1; height: Tokens.space.sm }
     }
 
     Column {      // ---- Overview -------------------------------------------------------------------
@@ -401,7 +406,6 @@ PanelScaffold {
                 }
             }
         }
-        Item { width: 1; height: Tokens.space.sm }
     }
     Column {      // ---- Device settings -------------------------------------------------------------
         visible: root.onSettings
@@ -409,28 +413,46 @@ PanelScaffold {
         spacing: Tokens.space.xs
 
         // what the daemon may do with this device
-        ListRow {
+        Rectangle {
             visible: root.has
-            width: parent.width
-            title: I18n.tr("Alert when the phone battery is low")
-            subtitle: I18n.tr("At 20 % or less, at most every 6 hours")
-            Switch { checked: connectModel.lowBatteryAlert; onToggled: (c) => connectModel.lowBatteryAlert = c }
+            width: parent.width; height: alertRow.height + 2 * Tokens.space.xs
+            radius: Tokens.radius.lg
+            color: Theme.veil(Tokens.tint.subtle)
+            ListRow {
+                id: alertRow
+                x: Tokens.space.xs; y: Tokens.space.xs; width: parent.width - 2 * Tokens.space.xs
+                title: I18n.tr("Alert when the phone battery is low")
+                subtitle: I18n.tr("At 20 % or less, at most every 6 hours")
+                Switch { checked: connectModel.lowBatteryAlert; onToggled: (c) => connectModel.lowBatteryAlert = c }
+            }
         }
-        SectionLabel { visible: root.has; width: parent.width; text: I18n.tr("Features") }
-        Repeater {
-            model: root.has ? connectModel.plugins(root.d.id).concat([]) : []
-            delegate: ListRow {
-                required property var modelData
-                width: parent.width
-                height: 48
-                title: root.featureNames[modelData.key] || modelData.key
-                Switch { checked: modelData.enabled; onToggled: (c) => connectModel.setPluginEnabled(root.d.id, modelData.key, c) }
+        Item { visible: root.has; width: 1; height: Tokens.space.xs }
+        SectionLabel { visible: root.has; x: Tokens.space.lg; width: parent.width - 2 * Tokens.space.lg; text: I18n.tr("Features") }
+        Rectangle {
+            visible: root.has
+            width: parent.width; height: features.height + 2 * Tokens.space.xs
+            radius: Tokens.radius.lg
+            color: Theme.veil(Tokens.tint.subtle)
+            Column {
+                id: features
+                x: Tokens.space.xs; y: Tokens.space.xs; width: parent.width - 2 * Tokens.space.xs
+                Repeater {
+                    model: root.has ? connectModel.plugins(root.d.id).concat([]) : []
+                    delegate: ListRow {
+                        required property var modelData
+                        width: parent.width
+                        height: 44
+                        title: root.featureNames[modelData.key] || modelData.key
+                        Switch { checked: modelData.enabled; onToggled: (c) => connectModel.setPluginEnabled(root.d.id, modelData.key, c) }
+                    }
+                }
             }
         }
         Item { visible: root.has; width: 1; height: Tokens.space.sm }
         Button {
             id: unpairBtn
             visible: root.has
+            anchors.horizontalCenter: parent.horizontalCenter
             property bool armed: false
             kind: "negative"
             text: armed ? I18n.tr("Tap again to unpair") : I18n.tr("Unpair")
@@ -441,6 +463,5 @@ PanelScaffold {
             }
             Timer { id: disarm; interval: 4000; onTriggered: unpairBtn.armed = false }
         }
-        Item { width: 1; height: Tokens.space.sm }
     }
 }
