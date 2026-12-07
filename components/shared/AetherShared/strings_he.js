@@ -48,7 +48,7 @@ var dict = {
     "Connected · %1": "מחובר · %1", "Pairing request": "בקשת צימוד", "%1 notifications": "%1 התראות",
     "%1 wants to pair. Confirm that it shows this key": "%1 מבקש להתחבר. ודא שהוא מציג את המפתח הזה", "Waiting for %1 to accept": "ממתין ש‑%1 יאשר",
     "%1 can be paired": "אפשר לצמד את %1", "Decline": "דחה", "Ring": "צלצול", "Tap to ring": "הקש לצלצול", "Ping": "פינג", "Clipboard": "לוח גזירים",
-    "Send a link or text": "שלח קישור או טקסט", "Send": "שלח", "Features": "תכונות", "Unpair": "בטל צימוד", "Tap again to unpair": "הקש שוב לביטול צימוד",
+    "Send a link or text": "שלח קישור או טקסט", "Send": "שלח", "Features": "תכונות", "Device settings": "הגדרות המכשיר", "Unpair": "בטל צימוד", "Tap again to unpair": "הקש שוב לביטול צימוד",
     "KDE Connect settings ↗": "הגדרות KDE Connect ↗", "Notifications": "התראות", "Sharing": "שיתוף", "Files": "קבצים", "Find my phone": "איתור הטלפון",
     "Messages": "הודעות", "Phone media": "מדיה בטלפון", "Calls": "שיחות", "Contacts": "אנשי קשר", "Keyboard": "מקלדת",
     "Ringing %1": "מצלצל ב‑%1", "Ping sent to %1": "פינג נשלח אל %1", "Clipboard sent to %1": "לוח הגזירים נשלח אל %1", "Sent to %1": "נשלח אל %1",

@@ -16,6 +16,8 @@ PanelScaffold {
     readonly property bool onMedia: page === "media"
     readonly property bool onMessages: page === "messages"
     readonly property bool onKeyboard: page === "keyboard"
+    readonly property bool onSettings: page === "settings"
+    readonly property bool onOverview: !onNotifs && !onFiles && !onMedia && !onMessages && !onKeyboard && !onSettings
     readonly property var pm: connectModel.phoneMedia
     readonly property var d: connectModel.selected
     readonly property bool has: d.id !== undefined
@@ -50,14 +52,15 @@ PanelScaffold {
     Component.onDestruction: { connectModel.watchNotifications(false); connectModel.watchFiles(false); connectModel.watchMedia(false) }
     headerTrailing: [ Button { visible: root.onNotifs && connectModel.notifications.length > 0; kind: "text"; text: I18n.tr("Clear all"); onClicked: connectModel.clearNotifications(root.d.id) } ]
 
-    title: onMessages ? I18n.tr("Messages") : onKeyboard ? I18n.tr("Keyboard") : onMedia ? I18n.tr("Phone media") : onFiles ? I18n.tr("Files") : onNotifs ? I18n.tr("Notifications") : has ? d.name : I18n.tr("KDE Connect")
-    subtitle: onNotifs || onFiles || onMedia || onMessages || onKeyboard ? (has ? d.name : "") : !connectModel.available ? I18n.tr("KDE Connect isn't running")
+    title: onSettings ? I18n.tr("Device settings") : onMessages ? I18n.tr("Messages") : onKeyboard ? I18n.tr("Keyboard") : onMedia ? I18n.tr("Phone media") : onFiles ? I18n.tr("Files") : onNotifs ? I18n.tr("Notifications") : has ? d.name : I18n.tr("KDE Connect")
+    subtitle: !onOverview ? (has ? d.name : "") : !connectModel.available ? I18n.tr("KDE Connect isn't running")
             : !has ? I18n.tr("No paired device")
             : online ? I18n.f("Connected · %1", linkName(d.link)) : I18n.tr("Offline")
-    footerHeight: 44
+    footerHeight: onSettings ? 44 : 0
     footer: [
         Item {
             anchors.fill: parent
+            visible: root.onSettings
             Button { kind: "text"; text: I18n.tr("KDE Connect settings ↗"); anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
                 onClicked: { connectModel.openSettings(); root.closeRequested() } }
         }
@@ -168,9 +171,9 @@ PanelScaffold {
     }
 
     Column {      // ---- Overview -------------------------------------------------------------------
-        visible: !root.onNotifs && !root.onFiles && !root.onMedia && !root.onMessages && !root.onKeyboard
+        visible: root.onOverview
         x: 22; width: parent.width - 44
-        spacing: Tokens.space.xs
+        spacing: Tokens.space.md
 
         // which device (only when there is a choice)
         Flow {
@@ -220,7 +223,9 @@ PanelScaffold {
                 anchors { left: disc.right; leftMargin: Tokens.space.md; right: ring.left; rightMargin: Tokens.space.md; verticalCenter: parent.verticalCenter }
                 spacing: 2
                 Text {
-                    width: parent.width; text: root.d.name || ""; textFormat: Text.PlainText; elide: Text.ElideRight; horizontalAlignment: Text.AlignLeft
+                    width: parent.width; textFormat: Text.PlainText; elide: Text.ElideRight; horizontalAlignment: Text.AlignLeft
+                    text: !root.online ? I18n.tr("Offline") : root.d.battery === undefined || root.d.battery < 0 ? I18n.tr("Connected")
+                        : root.d.charging === true ? I18n.tr("Charging") : I18n.tr("On battery")
                     font { family: Theme.font; pixelSize: Tokens.type.body; weight: Font.DemiBold }
                     color: Theme.text
                 }
@@ -234,13 +239,6 @@ PanelScaffold {
                     }
                     SignalBars { level: root.d.signal === undefined ? -1 : root.d.signal; anchors.verticalCenter: parent.verticalCenter }
                 }
-                Text {
-                    width: parent.width; elide: Text.ElideRight; horizontalAlignment: Text.AlignLeft
-                    visible: root.d.notifications !== undefined && root.d.notifications > 0
-                    text: I18n.f("%1 notifications", root.d.notifications)
-                    font { family: Theme.font; pixelSize: Tokens.type.label }
-                    color: Theme.subtext
-                }
             }
             DropTarget { deviceId: root.online && root.on("kdeconnect_share") ? root.d.id : "" }
             BatteryRing {
@@ -251,47 +249,6 @@ PanelScaffold {
                 percent: root.d.battery === undefined ? -1 : root.d.battery
                 charging: root.d.charging === true
             }
-        }
-
-        ListRow {      // write a text message from the phone
-            visible: root.online && root.on("kdeconnect_sms")
-            width: parent.width
-            title: I18n.tr("Messages")
-            subtitle: I18n.tr("Write a text message from your phone")
-            showChevron: true
-            onClicked: root.pageRequested("messages")
-        }
-        ListRow {      // type on the phone
-            visible: root.online && root.on("kdeconnect_remotekeyboard")
-            width: parent.width
-            title: I18n.tr("Keyboard")
-            subtitle: I18n.tr("Type on your phone from here")
-            showChevron: true
-            onClicked: root.pageRequested("keyboard")
-        }
-        ListRow {      // what the phone is playing
-            visible: root.online && root.on("kdeconnect_mprisremote")
-            width: parent.width
-            title: I18n.tr("Phone media")
-            subtitle: I18n.tr("Control what your phone plays")
-            showChevron: true
-            onClicked: root.pageRequested("media")
-        }
-        ListRow {      // files: send, receive, browse
-            visible: root.online && (root.on("kdeconnect_share") || root.on("kdeconnect_sftp"))
-            width: parent.width
-            title: I18n.tr("Files")
-            subtitle: I18n.tr("Send, receive and browse")
-            showChevron: true
-            onClicked: root.pageRequested("files")
-        }
-        ListRow {      // the phone's notifications
-            visible: root.online && root.on("kdeconnect_notifications")
-            width: parent.width
-            title: I18n.tr("Notifications")
-            subtitle: root.d.notifications > 0 ? I18n.f("%1 notifications", root.d.notifications) : I18n.tr("No notifications")
-            showChevron: true
-            onClicked: root.pageRequested("notifications")
         }
 
         // pairing: someone asked, or a device is waiting to be paired
@@ -333,21 +290,27 @@ PanelScaffold {
         }
 
         // the things you can do
-        Item { visible: root.online; width: 1; height: Tokens.space.sm }
         Row {
+            id: actions
             visible: root.online
+            width: parent.width
             spacing: Tokens.space.sm
+            readonly property int count: ["kdeconnect_findmyphone", "kdeconnect_ping", "kdeconnect_clipboard"].filter(k => root.on(k)).length
+            readonly property real tileWidth: (width - spacing * (count - 1)) / Math.max(1, count)
             ConfirmTile {
+                width: actions.tileWidth; height: 72
                 visible: root.on("kdeconnect_findmyphone")
                 label: I18n.tr("Ring"); confirmLabel: I18n.tr("Tap to ring"); glyphSource: root.g("ring")
                 onActivated: connectModel.ring(root.d.id)
             }
             ConfirmTile {
+                width: actions.tileWidth; height: 72
                 visible: root.on("kdeconnect_ping")
                 label: I18n.tr("Ping"); glyphSource: root.g("bell"); needsConfirm: false
                 onActivated: connectModel.ping(root.d.id)
             }
             ConfirmTile {
+                width: actions.tileWidth; height: 72
                 visible: root.on("kdeconnect_clipboard")
                 label: I18n.tr("Clipboard"); glyphSource: root.g("send"); needsConfirm: false
                 onActivated: connectModel.sendClipboard(root.d.id)
@@ -359,6 +322,7 @@ PanelScaffold {
             spacing: Tokens.space.sm
             TextField {
                 id: shareField
+                fillAlpha: 0.35
                 width: parent.width - sendBtn.width - Tokens.space.sm
                 placeholder: I18n.tr("Send a link or text")
                 onAccepted: sendBtn.clicked()
@@ -382,6 +346,67 @@ PanelScaffold {
             font { family: Theme.font; pixelSize: Tokens.type.label }
             color: Theme.subtext
         }
+
+        // where you can go
+        Rectangle {
+            visible: root.has
+            width: parent.width
+            height: places.height + 2 * Tokens.space.xs
+            radius: Tokens.radius.lg
+            color: Theme.veil(Tokens.tint.subtle)
+            Column {
+                id: places
+                x: Tokens.space.xs; y: Tokens.space.xs
+                width: parent.width - 2 * Tokens.space.xs
+                ListRow {
+                    visible: root.online && root.on("kdeconnect_sms")
+                    width: parent.width; height: 48
+                    leadingGlyphSource: root.g("edit"); title: I18n.tr("Messages"); showChevron: true
+                    onClicked: root.pageRequested("messages")
+                }
+                ListRow {
+                    visible: root.online && root.on("kdeconnect_remotekeyboard")
+                    width: parent.width; height: 48
+                    leadingGlyphSource: root.g("keyboard"); title: I18n.tr("Keyboard"); showChevron: true
+                    onClicked: root.pageRequested("keyboard")
+                }
+                ListRow {
+                    visible: root.online && root.on("kdeconnect_mprisremote")
+                    width: parent.width; height: 48
+                    leadingGlyphSource: root.g("play"); title: I18n.tr("Phone media"); showChevron: true
+                    onClicked: root.pageRequested("media")
+                }
+                ListRow {
+                    visible: root.online && (root.on("kdeconnect_share") || root.on("kdeconnect_sftp"))
+                    width: parent.width; height: 48
+                    leadingGlyphSource: root.g("folder"); title: I18n.tr("Files"); showChevron: true
+                    onClicked: root.pageRequested("files")
+                }
+                ListRow {
+                    visible: root.online && root.on("kdeconnect_notifications")
+                    width: parent.width; height: 48
+                    leadingGlyphSource: root.g("bell"); title: I18n.tr("Notifications"); showChevron: true
+                    onClicked: root.pageRequested("notifications")
+                    Text {
+                        visible: root.d.notifications > 0
+                        text: root.d.notifications || ""
+                        font { family: Theme.mono; pixelSize: Tokens.type.label }
+                        color: Theme.subtext
+                    }
+                }
+                ListRow {
+                    width: parent.width; height: 48
+                    leadingGlyphSource: root.g("contrast"); title: I18n.tr("Device settings"); showChevron: true
+                    onClicked: root.pageRequested("settings")
+                }
+            }
+        }
+        Item { width: 1; height: Tokens.space.sm }
+    }
+    Column {      // ---- Device settings -------------------------------------------------------------
+        visible: root.onSettings
+        x: 22; width: parent.width - 44
+        spacing: Tokens.space.xs
 
         // what the daemon may do with this device
         ListRow {
