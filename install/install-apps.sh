@@ -78,6 +78,23 @@ if [[ -n $src ]]; then
   sed -E -e 's/ --hide-toolbars//' -e '/^Exec=/{/--show-toolbars/!s/(org\.kde\.konsole|^Exec=konsole)/\1 --show-toolbars/}' "$src" > "$D/applications/org.kde.konsole.desktop"
 fi
 
+echo "== KDE Connect: blur behind its QML windows"
+# Per app, through the launcher: a small Qt plugin (components/glass) asks KWin for the blur Kvantum
+# cannot give a pure-QML window.
+plugins="$HOME/.local/lib/aether/qt6/plugins"
+if cmake -S "$ROOT/components/glass" -B "$ROOT/components/glass/build" -DCMAKE_BUILD_TYPE=Release >/dev/null \
+   && cmake --build "$ROOT/components/glass/build" >/dev/null; then
+  install -Dm 755 "$ROOT/components/glass/build/libaetherglass.so" "$plugins/generic/libaetherglass.so"
+  mkdir -p "$D/applications"
+  for id in org.kde.kdeconnect.app org.kde.kdeconnect.sms; do
+    [[ -f /usr/share/applications/$id.desktop ]] || continue
+    sed "s|^Exec=|Exec=env QT_PLUGIN_PATH=$plugins QT_QPA_GENERIC_PLUGINS=aetherglass |" \
+      "/usr/share/applications/$id.desktop" > "$D/applications/$id.desktop"
+  done
+else
+  echo "  warning: could not build the glass plugin (needs the Qt6 and KF6WindowSystem dev packages)" >&2
+fi
+
 echo "== prompt: the two-line Aether prompt in bash"
 install -Dm 644 "$ROOT/system/aether-prompt.sh" "$D/aether/prompt.sh"
 grep -qs 'aether/prompt.sh' "$HOME/.bashrc" \

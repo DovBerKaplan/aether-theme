@@ -86,4 +86,4 @@ check: ## Syntax-check scripts, run the split-model test, check the Telegram pal
 	$(MAKE) components
 
 clean: ## Remove generated and build output
-	rm -rf theme/generated login/aether-lock/backgrounds $(addprefix components/,$(addsuffix /build,$(APPS)))
+	rm -rf theme/generated components/glass/build login/aether-lock/backgrounds $(addprefix components/,$(addsuffix /build,$(APPS)))

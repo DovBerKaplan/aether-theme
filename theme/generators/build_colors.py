@@ -16,6 +16,9 @@ SEL_ALPHA = 64
 # The window palette too: Dolphin's floating status label paints QPalette(Window) verbatim, and an
 # opaque value is the black pill on the glass. A heavy veil keeps the pill readable and translucent.
 WINDOW_ALPHA = 140
+# Headers (Kirigami apps' page toolbars, KDE Connect's) sit on the window's glass: a light tint of the
+# header colour, not an opaque bar across the pane.
+HEADER_ALPHA = 70
 
 
 def rgb(h: str) -> str:
@@ -49,8 +52,8 @@ def build(key: str, p: dict) -> str:
         "Enable=false\nIntensityAmount=0\nIntensityEffect=0",
         "[Colors:Button]\n" + section(p, p["button"], p["alt"]),
         "[Colors:Complementary]\n" + section(p, p["complementary"], p["complementary"], comp_fg, dark["text-muted"]),
-        "[Colors:Header]\n" + section(p, p["header"], p["alt"]),
-        "[Colors:Header][Inactive]\n" + section(p, p["window"], p["alt"]),
+        "[Colors:Header]\n" + section(p, p["header"], p["alt"], alpha=HEADER_ALPHA),
+        "[Colors:Header][Inactive]\n" + section(p, p["window"], p["alt"], alpha=HEADER_ALPHA),
         "[Colors:Selection]\n" + section(p, p["selection"], p["accent_hover"], p["selection_fg"], p["selection_fg"], alpha=SEL_ALPHA),
         "[Colors:Tooltip]\n" + section(p, p["tooltip"], p["alt"]),
         "[Colors:View]\n" + section(p, p["view"], p["alt"], alpha=VIEW_ALPHA),
