@@ -25,7 +25,7 @@ Item {
     Binding { target: Theme; property: "accentTint"; value: 0.07 }
     // The bar dresses for what it sits on: Theme's light material over a bright desktop, its ink glass otherwise.
     Binding { target: Theme; property: "dark"; value: !island.backdropLight }
-    Binding { target: Theme; property: "bodyAlpha"; value: island.backdropLight ? 0.32 : Tokens.material.islandBodyAlpha }
+    Binding { target: Theme; property: "bodyAlpha"; value: (island.backdropLight ? 0.32 : Tokens.material.islandBodyAlpha) * (gameMode.active ? 0.35 : 1) }   // clearer glass while a game runs
     // The system follows the bar: the accent is baked into the color scheme, so the selections,
     // focus rings and sliders outside the island change with it. A short settle, because a
     // slider drag changes the accent dozens of times and the push should run once it rests.
@@ -208,7 +208,7 @@ Item {
     property real interactiveW: -1
     property real interactiveR: -1
 
-    Binding { target: Theme; property: "bodyAlpha"; value: island.bodyAlpha }
+    Binding { target: Theme; property: "bodyAlpha"; value: island.bodyAlpha * (gameMode.active ? 0.35 : 1) }
     TimerState { id: timerState }
     Timer { interval: 1000; running: root.mode !== "hidden"; repeat: true; onTriggered: root.now = new Date() }
 

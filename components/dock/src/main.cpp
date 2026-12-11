@@ -47,6 +47,7 @@
 #include <LayerShellQt/Window>
 
 #include "CaptureGuard.h"
+#include "GameMode.h"
 
 // image://icon/<theme-name or absolute path>
 class IconProvider : public QQuickImageProvider
@@ -488,6 +489,7 @@ static DockController *makeView(const QString &edge)
     view->engine()->addImportPath(sharedDir());
     auto *controller = new DockController(view, edge);
     view->rootContext()->setContextProperty(QStringLiteral("dock"), controller);
+    view->rootContext()->setContextProperty(QStringLiteral("gameMode"), GameMode::instance());
     view->setSource(QUrl::fromLocalFile(qmlDir() + QStringLiteral("/Dock.qml")));
     if (view->status() == QQuickView::Error) {
         for (const auto &e : view->errors()) {

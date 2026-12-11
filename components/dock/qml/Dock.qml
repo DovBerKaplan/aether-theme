@@ -45,10 +45,14 @@ Item {
     // Light mode is a white veil over the blur, nothing darker: clear, frosted, with a light rim.
     // The veil's hues are Theme's light material (Theme.dark follows the scheme here), re-alphaed
     // with the dock's own calibration: one owner for the numbers, per-surface density.
-    readonly property color bodyTop: Theme.tinted ? Theme.bodyTop : dark ? Qt.alpha(Tokens.palette.ink750, Tokens.material.dockAlphaDark)
-                                          : Qt.rgba(Theme.bodyTop.r, Theme.bodyTop.g, Theme.bodyTop.b, Tokens.material.dockAlphaLight)
-    readonly property color bodyBottom: Theme.tinted ? Theme.bodyBottom : dark ? Qt.alpha(Tokens.palette.ink850, Tokens.material.dockAlphaDark)
-                                             : Qt.rgba(Theme.bodyBottom.r, Theme.bodyBottom.g, Theme.bodyBottom.b, Tokens.material.dockAlphaLight * 0.8)
+    // While a game runs (system/aether-game-mode) the glass clears: the veil keeps a third of its density.
+    readonly property real gameFade: gameMode.active ? 0.35 : 1
+    readonly property color bodyTop: Theme.tinted ? Qt.alpha(Theme.bodyTop, Theme.bodyTop.a * gameFade)
+                                          : dark ? Qt.alpha(Tokens.palette.ink750, Tokens.material.dockAlphaDark * gameFade)
+                                          : Qt.rgba(Theme.bodyTop.r, Theme.bodyTop.g, Theme.bodyTop.b, Tokens.material.dockAlphaLight * gameFade)
+    readonly property color bodyBottom: Theme.tinted ? Qt.alpha(Theme.bodyBottom, Theme.bodyBottom.a * gameFade)
+                                             : dark ? Qt.alpha(Tokens.palette.ink850, Tokens.material.dockAlphaDark * gameFade)
+                                             : Qt.rgba(Theme.bodyBottom.r, Theme.bodyBottom.g, Theme.bodyBottom.b, Tokens.material.dockAlphaLight * 0.8 * gameFade)
     readonly property color rim: Theme.rim   // cool grey hairline on the light veil; white hairline on dark glass
     readonly property real grainOpacity: Tokens.material.grainOpacity   // the global frost grain
 

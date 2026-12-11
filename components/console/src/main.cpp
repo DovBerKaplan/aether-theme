@@ -16,6 +16,7 @@
 #include <QtQml>
 
 #include "CaptureGuard.h"
+#include "GameMode.h"
 #include "ConsoleController.h"
 #include "Discovery.h"
 #include "Launcher.h"
@@ -84,6 +85,7 @@ int main(int argc, char **argv)
     }
     view->show();
     CaptureGuard::instance()->watch(view);   // away while a screenshot is being taken
+    GameMode::instance()->watch(view);        // and for as long as a game runs: no servers to reach mid-game
 
     auto session = QDBusConnection::sessionBus();
     session.registerService(QStringLiteral("org.aether.Console"));

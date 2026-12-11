@@ -16,28 +16,45 @@ signal_frozen() {  # $1 = STOP|CONT
   for n in $FREEZE; do pkill -"$1" -x "$n" 2>/dev/null || true; done
 }
 
+# Tell the shell: the console steps aside, the bar and the dock clear their glass (GameMode.h listens).
+announce() { dbus-send --session --type=signal /GameMode org.aether.GameMode1.Changed boolean:"$1" 2>/dev/null || true; }
+
+# Index of the "us" layout among the configured ones (empty if there is none).
+english_index() {
+  busctl --user call org.kde.keyboard /Layouts org.kde.KeyboardLayouts getLayoutsList 2>/dev/null \
+    | grep -o '"[^"]*" "[^"]*" "[^"]*"' | awk -F'"' '$2 == "us" { print NR - 1; exit }'
+}
+
 enter() {
   local prev; prev="$(powerprofilesctl get 2>/dev/null || true)"
   blur=0
   if qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded blur 2>/dev/null | grep -q true; then
     qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect blur >/dev/null 2>&1 && blur=1
   fi
-  printf 'profile=%s\nblur=%s\n' "$prev" "$blur" > "$STATE"
+  # Keyboard: English for the game (the layout in use is kept, and comes back afterwards).
+  local layout us
+  layout="$(qdbus6 org.kde.keyboard /Layouts org.kde.KeyboardLayouts.getLayout 2>/dev/null || true)"
+  us="$(english_index)"
+  [[ -n $layout && -n $us && $layout != "$us" ]] && qdbus6 org.kde.keyboard /Layouts org.kde.KeyboardLayouts.setLayout "$us" >/dev/null 2>&1 || layout=""
+  printf 'profile=%s\nblur=%s\nlayout=%s\n' "$prev" "$blur" "$layout" > "$STATE"
   powerprofilesctl set performance 2>/dev/null || true
   signal_frozen STOP
+  announce true
   logger -t aether-game-mode "on (was: ${prev:-?}, blur=$blur)"
 }
 
 leave() {
   [[ -f "$STATE" ]] || return 0
-  local profile="" blur=0 k v
+  local profile="" blur=0 layout="" k v
   while IFS== read -r k v; do
-    case "$k" in profile) profile="$v" ;; blur) blur="$v" ;; esac
+    case "$k" in profile) profile="$v" ;; blur) blur="$v" ;; layout) layout="$v" ;; esac
   done < "$STATE"
   signal_frozen CONT
+  [[ -n $layout ]] && qdbus6 org.kde.keyboard /Layouts org.kde.KeyboardLayouts.setLayout "$layout" >/dev/null 2>&1
   [[ -n $profile ]] && powerprofilesctl set "$profile" 2>/dev/null || true
   [[ $blur == 1 ]] && qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect blur >/dev/null 2>&1
   rm -f "$STATE"
+  announce false
   logger -t aether-game-mode "off"
 }
 
@@ -52,5 +69,5 @@ while :; do
   else
     (( on )) && { leave; on=0; }
   fi
-  sleep 3
+  sleep 1   # a game's wrapper shows up before its window: catch it early
 done

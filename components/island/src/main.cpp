@@ -34,6 +34,7 @@
 
 #include "AudioLevels.h"
 #include "CaptureGuard.h"
+#include "GameMode.h"
 #include "MediaController.h"
 #include "PrefsGuard.h"
 #include "NotificationStore.h"
@@ -467,6 +468,7 @@ int main(int argc, char **argv)
     view.rootContext()->setContextProperty(QStringLiteral("search"), &search);
     IslandController controller(&view);
     view.rootContext()->setContextProperty(QStringLiteral("island"), &controller);
+    view.rootContext()->setContextProperty(QStringLiteral("gameMode"), GameMode::instance());
     NotificationSink sink;
 
     auto bus = QDBusConnection::sessionBus();
