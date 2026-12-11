@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# Game mode, automatic: when Steam launches a game, move the machine to performance (power profile,
+# no blur, browsers frozen) and put everything back when the game ends. Nothing to press.
+# Config (optional): ~/.config/aether-game-mode.conf - FREEZE="chrome firefox" (process names to pause).
+set -u
+STATE="${XDG_RUNTIME_DIR:-/tmp}/aether-game-mode.state"
+FREEZE="chrome"
+# shellcheck disable=SC1090
+[[ -r "$HOME/.config/aether-game-mode.conf" ]] && . "$HOME/.config/aether-game-mode.conf"
+
+# A running game is Steam's reaper wrapper started with an AppId (Flatpak Steam shares the pid space).
+playing() { pgrep -xa reaper | grep -Eq 'SteamLaunch AppId=[0-9]+'; }
+
+signal_frozen() {  # $1 = STOP|CONT
+  local n
+  for n in $FREEZE; do pkill -"$1" -x "$n" 2>/dev/null || true; done
+}
+
+enter() {
+  local prev; prev="$(powerprofilesctl get 2>/dev/null || true)"
+  blur=0
+  if qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.isEffectLoaded blur 2>/dev/null | grep -q true; then
+    qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect blur >/dev/null 2>&1 && blur=1
+  fi
+  printf 'profile=%s\nblur=%s\n' "$prev" "$blur" > "$STATE"
+  powerprofilesctl set performance 2>/dev/null || true
+  signal_frozen STOP
+  logger -t aether-game-mode "on (was: ${prev:-?}, blur=$blur)"
+}
+
+leave() {
+  [[ -f "$STATE" ]] || return 0
+  local profile="" blur=0 k v
+  while IFS== read -r k v; do
+    case "$k" in profile) profile="$v" ;; blur) blur="$v" ;; esac
+  done < "$STATE"
+  signal_frozen CONT
+  [[ -n $profile ]] && powerprofilesctl set "$profile" 2>/dev/null || true
+  [[ $blur == 1 ]] && qdbus6 org.kde.KWin /Effects org.kde.kwin.Effects.loadEffect blur >/dev/null 2>&1
+  rm -f "$STATE"
+  logger -t aether-game-mode "off"
+}
+
+# Never leave the browser frozen or the machine on performance if this process dies.
+trap 'leave; exit 0' TERM INT HUP
+leave   # a previous run that crashed mid-game: restore first
+
+on=0
+while :; do
+  if playing; then
+    (( on )) || { enter; on=1; }
+  else
+    (( on )) && { leave; on=0; }
+  fi
+  sleep 3
+done
